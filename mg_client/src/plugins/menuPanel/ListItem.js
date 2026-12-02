@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { useBranch } from "baobab-react/hooks";
 
@@ -19,10 +19,27 @@ const Srow = styled(Row)`
     props.selected ? access.color("texts.primary") : "inherit"};
 `;
 
-function ListItem({ label, handleRowClick, handleRemove, handleEdit, parent }) {
-  const { selected } = useBranch({ selected: ["selected"] });
+const selectedBranch = { selected: ["selected"] };
+
+function ListItem({
+  label,
+  handleRowClick,
+  handleRemove,
+  handleEdit,
+  parent,
+  scrollIntoView,
+  scrollRequestId
+}) {
+  const { selected } = useBranch(selectedBranch);
   const [mode, setMode] = useState("button");
   const [value, setValue] = useState(label);
+  const rowRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollIntoView && rowRef.current) {
+      rowRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [scrollIntoView, scrollRequestId]);
 
   const handleRemoveClick = e => {
     e.stopPropagation();
@@ -136,6 +153,7 @@ function ListItem({ label, handleRowClick, handleRemove, handleEdit, parent }) {
   const isSelected = selected === `${parent}:${label}`;
   return (
     <Srow
+      ref={rowRef}
       key={label}
       menuItem={true}
       selected={isSelected}

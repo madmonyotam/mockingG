@@ -1,4 +1,10 @@
-import React, { useEffect, Fragment, useCallback } from "react";
+import React, {
+  useEffect,
+  Fragment,
+  useCallback,
+  useRef,
+  useState
+} from "react";
 import { useBranch } from "baobab-react/hooks";
 
 import * as access from "plugins/access";
@@ -6,6 +12,7 @@ import styled from "styled-components";
 
 import Column from "plugins/Layouts/Column";
 import SearchBar from "plugins/menuPanel/SearchBar";
+import GlobalSearch from "plugins/menuPanel/GlobalSearch";
 import ListItem from "plugins/menuPanel/ListItem";
 import AddRow from "plugins/menuPanel/AddRow";
 import BottomBarMenu from "plugins/menuPanel/BottomBarMenu";
@@ -24,14 +31,32 @@ const CollapseColumn = styled(Column)`
   overflow-x: hidden;
 `;
 
+// Keep this mapping stable: baobab-react recreates watchers when the mapping
+// identity changes, which can drop updates made to several paths at once.
+const menuBranch = {
+  libs: ["libs"],
+  projectName: ["projectName"],
+  cats: ["cats"],
+  items: ["items"],
+  focus: ["focus"],
+  collapse: ["collapse"]
+};
+
 function LeftPanel({ viewKey }) {
-  const { libs, dispatch } = useBranch({ libs: ["libs"] });
-  const { projectName } = useBranch({ projectName: ["projectName"] });
-  const { cats } = useBranch({ cats: ["cats"] });
-  const { items } = useBranch({ items: ["items"] });
-  const { focus } = useBranch({ focus: ["focus"] });
-  const { collapse } = useBranch({ collapse: ["collapse"] });
+  const {
+    libs,
+    projectName,
+    cats,
+    items,
+    focus,
+    collapse,
+    dispatch
+  } = useBranch(menuBranch);
   const libraryPack = getLibraryPack();
+  const [searching, setSearching] = useState(false);
+  const [searchNavigationLevel, setSearchNavigationLevel] = useState(null);
+  const [searchNavigationTarget, setSearchNavigationTarget] = useState(null);
+  const searchScrollRequest = useRef(0);
 
   const stableDispatch = useCallback(dispatch, []) 
 
@@ -45,6 +70,8 @@ function LeftPanel({ viewKey }) {
     
 
     const getListOf = () => {
+      if (searchNavigationLevel) return searchNavigationLevel;
+
       let listOf = "libs";
       if(focus.lib){
         listOf = "cats";
@@ -60,17 +87,23 @@ function LeftPanel({ viewKey }) {
     }
 
     const handleClickOnLib = label => {
+      setSearchNavigationLevel(null);
+      setSearchNavigationTarget(null);
       dispatch(libsActions.getCategoriesFromLibrary, label);
       libraryPack.onLibrarySelected(label);
     };
 
     const handleClickOnCat = label => {
+      setSearchNavigationLevel(null);
+      setSearchNavigationTarget(null);
       dispatch(catsActions.getItemsFromCategory, label);
       libraryPack.onCategorySelected(focus.lib, label);
       dispatch(catsActions.setKey, { newKey: "showSchema", schemaName: label });
     };
 
     const handleClickOnItem = label => {
+      setSearchNavigationLevel(null);
+      setSearchNavigationTarget(null);
       dispatch(itemsActions.setItemToFocus, label);
     };
 
@@ -121,6 +154,14 @@ function LeftPanel({ viewKey }) {
             key={label}
             parent={focus.lib}
             label={label}
+            scrollIntoView={
+              searchNavigationTarget &&
+              searchNavigationTarget.level === "cats" &&
+              searchNavigationTarget.label === label
+            }
+            scrollRequestId={
+              searchNavigationTarget && searchNavigationTarget.requestId
+            }
             handleRowClick={handleClickOnCat}
             handleRemove={handleRemoveCat}
             handleEdit={handleEditCat}
@@ -132,6 +173,14 @@ function LeftPanel({ viewKey }) {
             key={label}
             parent={focus.cat}
             label={label}
+            scrollIntoView={
+              searchNavigationTarget &&
+              searchNavigationTarget.level === "items" &&
+              searchNavigationTarget.label === label
+            }
+            scrollRequestId={
+              searchNavigationTarget && searchNavigationTarget.requestId
+            }
             handleRowClick={handleClickOnItem}
             handleRemove={handleRemoveItem}
             handleEdit={handleEditItem}
@@ -149,6 +198,7 @@ function LeftPanel({ viewKey }) {
     if (focus.lib) {
       addTo = !focus.cat ? "cats" : "items";
     }
+    if (searchNavigationLevel) addTo = searchNavigationLevel;
 
     const handleAddLib = value => {
       value = value.trim();
@@ -197,6 +247,8 @@ function LeftPanel({ viewKey }) {
 
   const handleBack = () => {
     const { lib, cat, item } = focus;
+    setSearchNavigationLevel(null);
+    setSearchNavigationTarget(null);
 
     if(item) {
       dispatch(itemsActions.setItemToFocus, null);
@@ -208,6 +260,53 @@ function LeftPanel({ viewKey }) {
       libraryPack.onBack();
     }
   };
+
+  const handleSearchActive = useCallback(active => {
+    setSearching(active);
+  }, []);
+
+  const navigateToSearchResult = useCallback(async result => {
+    const categoriesResponse = await get("/getCategoriesFromLibrary", {
+      library: result.library
+    });
+
+    dispatch(libsActions.setLibToFocus, result.library);
+    dispatch(catsActions.setCats, categoriesResponse.data);
+    dispatch(catsActions.setCatToFocus, null);
+    dispatch(itemsActions.setItemToFocus, null);
+    libraryPack.onLibrarySelected(result.library);
+
+    if (result.type === "library") {
+      setSearchNavigationLevel(null);
+      setSearchNavigationTarget(null);
+      return;
+    }
+
+    const schemaResponse = await get("/getSchema", {
+      library: result.library,
+      category: result.schema
+    });
+
+    dispatch(itemsActions.setItems, schemaResponse.data);
+    dispatch(catsActions.setCatToFocus, result.schema);
+    dispatch(catsActions.generateFromCat, result.schema);
+    dispatch(catsActions.setKey, {
+      newKey: "showSchema",
+      schemaName: result.schema
+    });
+
+    const level = result.type === "schema" ? "cats" : "items";
+    setSearchNavigationLevel(level);
+    setSearchNavigationTarget({
+      level,
+      label: result.type === "schema" ? result.schema : result.field,
+      requestId: ++searchScrollRequest.current
+    });
+
+    if (result.type === "field") {
+      dispatch(itemsActions.setSelected, result.field);
+    }
+  }, [dispatch, libraryPack]);
 
   const getLabel = () => {
     const { lib, cat } = focus;
@@ -257,7 +356,11 @@ function LeftPanel({ viewKey }) {
       background={access.color("menuPanel.bg")}
     >
       <SearchBar label={label} nested={focus.lib} onBack={handleBack} />
-      {renderContent()}
+      <GlobalSearch
+        onSearchActive={handleSearchActive}
+        onSelect={navigateToSearchResult}
+      />
+      {!searching && renderContent()}
       <BottomBarMenu viewKey={viewKey} />
     </CollapseColumn>
   );

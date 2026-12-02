@@ -9,11 +9,13 @@ import "ace-builds/src-noconflict/theme-xcode";
 
 import { onSchemaChange } from "tree/actions/items";
 
+// Stable mapping so baobab-react does not recreate the watcher on each render.
+const editorBranch = { items: ["items"], mockData: ["mockData"] };
+
 function Editor({ width, isData }) {
   const editorRef = useRef();
 
-  const { items, dispatch } = useBranch({ items: ["items"] });
-  const { mockData } = useBranch({ mockData: ["mockData"] });
+  const { items, mockData, dispatch } = useBranch(editorBranch);
   const [initCode, setInitCode] = useState("");
   const [code, setCode] = useState("");
 

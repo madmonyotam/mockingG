@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { TextField } from "@material-ui/core";
+import { InputAdornment, TextField } from "@material-ui/core";
+import SearchIcon from "@material-ui/icons/Search";
 
 import * as access from "plugins/access";
 import Column from "plugins/Layouts/Column";
@@ -60,18 +61,24 @@ const Message = styled.div`
   color: ${access.color("texts.secondary")};
 `;
 
-const searchFg = access.color("searchBar.fg");
-
 const SearchField = styled(TextField)`
-  && label,
-  && label.Mui-focused,
-  && input {
-    color: ${searchFg};
+  && {
+    margin: 0 8px;
+  }
+
+  && .MuiInputBase-root {
+    background: #fff;
+    color: #000;
+    border-radius: 4px;
+  }
+
+  && .MuiInputAdornment-root {
+    color: rgba(0, 0, 0, 0.54);
   }
 
   && input::placeholder {
-    color: ${searchFg};
-    opacity: 0.7;
+    color: #000;
+    opacity: 0.5;
   }
 `;
 
@@ -182,11 +189,18 @@ function GlobalSearch({ onSelect, onSearchActive }) {
         <SearchField
           aria-label="Search Libraries, Schemas, and Fields"
           fullWidth
-          label="Search"
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon />
+              </InputAdornment>
+            )
+          }}
           onChange={handleQueryChange}
-          placeholder="Libraries, Schemas, Fields"
+          placeholder="Search libraries, schemas, fields"
+          size="small"
           value={query}
-          variant="filled"
+          variant="outlined"
         />
       </Row>
       {query.trim() && <Results flex={1}>{renderResults()}</Results>}

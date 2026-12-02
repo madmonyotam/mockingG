@@ -7,10 +7,12 @@ import Composer from "plugins/tools/Composer";
 function CopyToClipBoard({content, disabled, children, onClick, ...rest}) {
 
     const copyToClipboard = textToCopy => {
-        try {
-          textToCopy = JSON.stringify(textToCopy, null, 2);
-        } catch (error) {
-          textToCopy = "unable to stringify data";
+        if (typeof textToCopy !== "string") {
+          try {
+            textToCopy = JSON.stringify(textToCopy, null, 2);
+          } catch (error) {
+            textToCopy = "unable to stringify data";
+          }
         }
     
         if (navigator.clipboard) {

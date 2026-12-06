@@ -8,6 +8,7 @@ import * as access from "plugins/access";
 
 import Row from "plugins/Layouts/Row";
 import Label from "plugins/tools/Label";
+import ConfirmDialog from "plugins/tools/ConfirmDialog";
 import { SpaceAround } from "plugins/Layouts/Spaces";
 import IconButton from "plugins/icons/IconButton";
 
@@ -33,6 +34,7 @@ function ListItem({
   const { selected } = useBranch(selectedBranch);
   const [mode, setMode] = useState("button");
   const [value, setValue] = useState(label);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const rowRef = useRef(null);
 
   useEffect(() => {
@@ -43,8 +45,15 @@ function ListItem({
 
   const handleRemoveClick = e => {
     e.stopPropagation();
+    setConfirmOpen(true);
+  };
+
+  const confirmRemove = () => {
+    setConfirmOpen(false);
     handleRemove(label);
   };
+
+  const cancelRemove = () => setConfirmOpen(false);
 
   const changeMadeToEdit = e => {
     e.stopPropagation();
@@ -163,6 +172,12 @@ function ListItem({
     >
       <Label>{label}</Label>
       {renderButtons()}
+      <ConfirmDialog
+        open={confirmOpen}
+        message={`Are you sure you want to delete "${label}"?`}
+        onConfirm={confirmRemove}
+        onCancel={cancelRemove}
+      />
     </Srow>
   );
 }

@@ -261,6 +261,13 @@ function LeftPanel({ viewKey }) {
     }
   };
 
+  const handleHome = () => {
+    setSearchNavigationLevel(null);
+    setSearchNavigationTarget(null);
+    dispatch(tree => tree.set("focus", { lib: null, cat: null, item: null }));
+    libraryPack.onBack();
+  };
+
   const handleSearchActive = useCallback(active => {
     setSearching(active);
   }, []);
@@ -355,7 +362,7 @@ function LeftPanel({ viewKey }) {
       zIndex={zIndex}
       background={access.color("menuPanel.bg")}
     >
-      <SearchBar label={label} nested={focus.lib} onBack={handleBack} />
+      <SearchBar label={label} nested={focus.lib} onBack={handleBack} onHome={handleHome} />
       <GlobalSearch
         onSearchActive={handleSearchActive}
         onSelect={navigateToSearchResult}

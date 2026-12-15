@@ -45,7 +45,7 @@ const imageTypes = {
         group: 'images',
         pure: true
     },
-    city : {
+    imageCity : {
         name: "city image",
         generate: (element)=>{
             const { width, height } = getXY();

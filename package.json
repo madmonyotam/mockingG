@@ -4,6 +4,9 @@
   "homepage": "https://github.com/madmonyotam/mockingG",
   "license": "BSD-3-Clause",
   "private": false,
+  "bin": {
+    "mocking_g": "bin/mocking_g.js"
+  },
   "author": {
     "name": "Yotam Madmon",
     "email": "madmonyotam@gmail.com"

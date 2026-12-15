@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useBranch } from "baobab-react/hooks";
 
 import { generate } from "tree/actions/items";
 import * as access from "plugins/access";
+import { getUrl } from "plugins/requests";
 
 import styled from "styled-components";
 import IconButton from "plugins/icons/IconButton";
@@ -29,17 +30,35 @@ function BottomBarGen(params) {
   const { focus } = useBranch({ focus: ["focus"] });
   const [amount, setAmount] = useState(1);
   const fileName = `${focus.lib}_${focus.cat}`;
+  const generateUrl = getUrl("/generate", {
+    library: focus.lib,
+    category: focus.cat,
+    amount,
+  });
 
   const gen = () => {
     dispatch(generate, { items, amount });
   };
+
+  const genRef = useRef(gen);
+  genRef.current = gen;
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const timer = setTimeout(() => genRef.current(), 1000);
+    return () => clearTimeout(timer);
+  }, [amount]);
 
   const PlayButton = () => {
     const btnStyle = { marginRight: 10, marginLeft: 10 };
 
     return (
       <IconButton
-        icon={access.icon("schemaPanel.play")}
+        icon={access.icon("schemaPanel.refresh")}
         color={access.color("bottomBar.fg")}
         onClick={gen}
         btnStyle={btnStyle}
@@ -48,7 +67,7 @@ function BottomBarGen(params) {
   };
 
   const RenderAmountInput = () => {
-    const handleSetAmount = e => {
+    const handleSetAmount = (e) => {
       let value = e.target.value;
 
       value = value < 1 ? 1 : value;
@@ -69,7 +88,7 @@ function BottomBarGen(params) {
 
   return (
     <BottomBar background={access.color("bottomBar.bg")}>
-      <BarButtons content={mockData} filename={fileName} />
+      <BarButtons content={mockData} filename={fileName} url={generateUrl} />
       <RenderAmountInput />
       <PlayButton />
     </BottomBar>

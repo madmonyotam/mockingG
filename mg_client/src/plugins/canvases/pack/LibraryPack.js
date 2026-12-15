@@ -1,4 +1,4 @@
-import { v4 } from "node-uuid";
+import { v4 } from "uuid";
 import { find, findIndex } from "lodash";
 import Pack from "plugins/canvases/pack/Pack";
 

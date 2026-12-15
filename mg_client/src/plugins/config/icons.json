@@ -24,6 +24,10 @@
             "type": null,
             "name": "play_arrow"
         },
+        "refresh": {
+            "type": null,
+            "name": "refresh"
+        },
         "list": {
             "type": null,
             "name": "view_list"
@@ -35,6 +39,10 @@
         "download": {
             "type": null,
             "name": "file_download"
+        },
+        "copyUrl": {
+            "type": null,
+            "name": "link"
         },
         "collapse": {
             "type": null,
@@ -56,8 +64,10 @@
     "schemaPanel": {
         "schema": "icons.list",
         "play": "icons.play",
+        "refresh": "icons.refresh",
         "download": "icons.download",
         "copy": "icons.copy",
+        "copyUrl": "icons.copyUrl",
         "add": "icons.add"
     }
 }

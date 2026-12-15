@@ -4,12 +4,16 @@
   "homepage": "https://github.com/madmonyotam/mockingG",
   "license": "BSD-3-Clause",
   "private": false,
+  "bin": {
+    "mocking_g": "bin/mocking_g.js"
+  },
   "author": {
     "name": "Yotam Madmon",
     "email": "madmonyotam@gmail.com"
   },
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "build": "npm --prefix mg_client run build && node -e \"const fs=require('fs');fs.rmSync('build',{recursive:true,force:true});fs.cpSync('mg_client/build','build',{recursive:true})\""
   },
   "dependencies": {
     "cors": "^2.8.5",

@@ -1,50 +1,48 @@
-const faker = require('faker');
-
+const faker = require("faker");
 
 const locatonTypes = {
-    country : {
-        name: "country",
-        generate: (element)=>{
-            return faker.address.country();
-        },
-        group: 'location',
+  country: {
+    name: "country",
+    generate: (element) => {
+      return faker.address.country();
     },
-    city : {
-        name: "city",
-        generate: (element)=>{
-            return faker.address.city();
-        },
-        group: 'location',
+    group: "location",
+  },
+  city: {
+    name: "city",
+    generate: (element) => {
+      return faker.address.city();
     },
-    zipCode : {
-        name: "zip code",
-        generate: (element)=>{
-            return faker.address.zipCode();
-        },
-        group: 'location',
+    group: "location",
+  },
+  zipCode: {
+    name: "zip code",
+    generate: (element) => {
+      return faker.address.zipCode();
     },
-    streetName : {
-        name: "street name",
-        generate: (element)=>{
-            return faker.address.streetName();
-        },
-        group: 'location',
+    group: "location",
+  },
+  streetName: {
+    name: "street name",
+    generate: (element) => {
+      return faker.address.streetName();
     },
-    latitude : {
-        name: "latitude",
-        generate: (element)=>{
-            return faker.address.latitude();
-        },
-        group: 'location',
+    group: "location",
+  },
+  latitude: {
+    name: "latitude",
+    generate: (element) => {
+      return faker.address.latitude();
     },
-    longitude : {
-        name: "longitude",
-        generate: (element)=>{
-            return faker.address.longitude();
-        },
-        group: 'location',
+    group: "location",
+  },
+  longitude: {
+    name: "longitude",
+    generate: (element) => {
+      return faker.address.longitude();
     },
+    group: "location",
+  },
 };
 
 module.exports = locatonTypes;
-

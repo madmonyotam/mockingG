@@ -25,10 +25,10 @@ types.addTypes(webTypes);
 types.addTypes(numbersTypes);
 types.addTypes(textsTypes);
 types.addTypes(workTypes);
-types.addTypes(locatonTypes);
 types.addTypes(financeTypes);
 types.addTypes(dateTypes);
 types.addTypes(imageTypes);
+types.addTypes(locatonTypes);
 types.addTypes(idTypes);
 types.addTypes(randomTypes);
 

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import * as d3 from 'd3';
-import { v4 } from 'node-uuid';
+import { v4 } from 'uuid';
 
 export default class Start extends Component {
   constructor(props) {
